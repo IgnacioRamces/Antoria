@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ANTORIA · Joyería Exclusiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --gold:       #C9A84C;
+      --gold-light: #E8CC8A;
+      --gold-pale:  #F5EBCC;
+      --gold-rose:  #D4A574;
+      --rose-light: #F0D8C0;
+      --cream:      #FFFDF7;
+      --cream-dark: #FAF4E4;
+      --cream-mid:  #F3E8C8;
+      --brown:      #5C3D1E;
+      --brown-mid:  #8B6340;
+      --brown-light:#B8956A;
+      --white:      #FFFFFF;
+      --black:      #2C1A08;
+      --shadow-gold:0 8px 32px rgba(201,168,76,0.18);
+      --shadow-rose:0 8px 32px rgba(212,165,116,0.18);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Jost',sans-serif;
+      background:var(--cream);
+      color:var(--brown);
+      overflow-x:hidden;
+    }
+
+    /* ══ GOLDEN PARTICLES CANVAS ══ */
+    #particles-canvas{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      pointer-events:none;z-index:0;opacity:0.55;
+    }
+
+    /* ══ DECORATIVE SHAPES ══ */
+    .deco-shape{
+      position:absolute;pointer-events:none;z-index:0;
+    }
+    .deco-circle{
+      border-radius:50%;
+      border:1px solid rgba(201,168,76,0.3);
+    }
+    .deco-diamond{
+      transform:rotate(45deg);
+      border:1px solid rgba(212,133,122,0.35);
+    }
+    .deco-line{
+      height:1px;
+      background:linear-gradient(90deg,transparent,rgba(201,168,76,0.5),transparent);
+    }
+
+    /* ══ SCROLLBAR ══ */
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--cream-dark)}
+    ::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+    /* ══════════════════════════════
+       HEADER
+    ══════════════════════════════ */
+    header{
+      position:sticky;top:0;z-index:1000;
+      background:rgba(253,248,240,0.92);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(201,168,76,0.3);
+      padding:0 32px;height:72px;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .header-logo{
+      font-family:'Playfair Display',serif;
+      font-size:20px;font-weight:700;
+      color:var(--brown);letter-spacing:4px;
+      display:flex;align-items:center;gap:10px;
+      cursor:pointer;
+    }
+    .header-logo-circle{
+      width:46px;height:46px;flex-shrink:0;
+      border-radius:50%;background:white;
+      box-shadow:0 0 0 1px rgba(201,168,76,0.4), 0 2px 12px rgba(201,168,76,0.2);
+      display:flex;align-items:center;justify-content:center;
+      transition:box-shadow .2s;
+    }
+    .header-logo:hover .header-logo-circle{
+      box-shadow:0 0 0 1px var(--gold), 0 4px 18px rgba(201,168,76,0.4);
+    }
+    .logo-img-real{
+      width:42px;height:42px;object-fit:contain;border-radius:50%;display:block;
+    }
+    .header-logo span{
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      letter-spacing:5px;
+    }
+
+    .header-nav{display:flex;align-items:center;gap:28px}
+    .header-nav a{
+      font-size:13px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;
+      color:var(--brown-mid);text-decoration:none;transition:color .2s;position:relative;
+    }
+    .header-nav a::after{
+      content:'';position:absolute;bottom:-3px;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,var(--gold),var(--gold-rose));
+      transform:scaleX(0);transform-origin:center;transition:transform .25s;
+    }
+    .header-nav a:hover{color:var(--gold)}
+    .header-nav a:hover::after{transform:scaleX(1)}
+
+    .hamburger{
+      display:none;background:none;border:1px solid rgba(201,168,76,0.4);
+      color:var(--gold);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:18px;
+      transition:all .2s;
+    }
+    .hamburger:hover{background:var(--gold);color:var(--white)}
+
+    /* ══ DRAWER ══ */
+    .drawer{
+      position:fixed;right:0;top:0;bottom:0;width:260px;
+      background:var(--brown);
+      transform:translateX(110%);transition:transform .3s ease;
+      z-index:2000;padding:28px 20px;
+      border-left:1px solid rgba(201,168,76,0.4);
+    }
+    .drawer.open{transform:translateX(0)}
+    .drawer-logo{
+      font-family:'Playfair Display',serif;font-size:18px;font-weight:600;
+      color:var(--gold-light);margin-bottom:24px;letter-spacing:1px;
+    }
+    .drawer hr{border:none;border-top:1px solid rgba(201,168,76,0.2);margin:12px 0}
+    .drawer a{
+      display:block;padding:11px 14px;border-radius:8px;color:var(--cream);
+      font-size:14px;text-decoration:none;transition:all .15s;margin-bottom:4px;
+    }
+    .drawer a:hover{background:rgba(201,168,76,0.15);color:var(--gold-light)}
+    .overlay{
+      position:fixed;inset:0;background:rgba(26,18,8,0.6);
+      opacity:0;pointer-events:none;transition:opacity .2s;z-index:1500;
+    }
+    .overlay.show{opacity:1;pointer-events:auto}
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero{
+      position:relative;overflow:hidden;
+      min-height:92vh;display:flex;align-items:center;
+      background:linear-gradient(160deg, #3d2408 0%, #6b4020 45%, #8a5a30 100%);
+    }
+    .hero-bg-pattern{
+      position:absolute;inset:0;
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(232,204,138,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(212,165,116,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 60% 60%, rgba(201,168,76,0.08) 0%, transparent 40%);
+      pointer-events:none;
+    }
+    /* Geometric background lines */
+    .hero-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    .hero-lines svg{width:100%;height:100%;opacity:0.12}
+
+    .hero-content{
+      position:relative;z-index:2;
+      max-width:680px;padding:60px 60px 60px 80px;
+    }
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 18px;border-radius:100px;
+      border:1px solid rgba(201,168,76,0.5);
+      background:rgba(201,168,76,0.08);
+      font-size:11px;letter-spacing:3px;text-transform:uppercase;
+      color:var(--gold-light);margin-bottom:28px;
+      animation:fadeUp .8s ease both;
+    }
+    .hero-badge::before{content:'✦';font-size:10px;color:var(--gold)}
+    .hero-title{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(42px,6vw,80px);font-weight:500;
+      color:var(--white);line-height:1.05;letter-spacing:-0.5px;
+      margin-bottom:20px;
+      animation:fadeUp .8s .15s ease both;
+    }
+    .hero-title em{
+      font-style:italic;
+      background:linear-gradient(135deg,var(--gold-light),var(--gold-rose));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .hero-sub{
+      font-size:16px;color:rgba(253,248,240,0.65);font-weight:300;
+      line-height:1.7;margin-bottom:40px;max-width:480px;
+      animation:fadeUp .8s .3s ease both;
+    }
+    .hero-cta{
+      display:flex;gap:14px;flex-wrap:wrap;
+      animation:fadeUp .8s .45s ease both;
+    }
+    .btn-primary{
+      padding:14px 36px;border-radius:100px;border:none;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      color:var(--white);font-family:'Jost',sans-serif;font-size:14px;font-weight:600;
+      letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+      box-shadow:0 6px 24px rgba(201,168,76,0.4);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(201,168,76,0.5)}
+    .btn-outline{
+      padding:14px 36px;border-radius:100px;
+      border:1px solid rgba(201,168,76,0.5);
+      background:transparent;color:var(--gold-light);
+      font-family:'Jost',sans-serif;font-size:14px;font-weight:500;
+      letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+      transition:all .2s;
+    }
+    .btn-outline:hover{background:rgba(201,168,76,0.15);border-color:var(--gold)}
+
+    /* Floating gems decoration */
+    .hero-gems{
+      position:absolute;right:0;top:0;bottom:0;width:45%;
+      display:flex;align-items:center;justify-content:center;z-index:1;
+    }
+    .gem-float{
+      position:absolute;font-size:clamp(20px,4vw,48px);
+      filter:drop-shadow(0 0 10px rgba(201,168,76,0.8));
+      animation:floatGem var(--dur,4s) var(--delay,0s) ease-in-out infinite;
+    }
+    @keyframes floatGem{
+      0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}
+      50%{transform:translateY(-18px) rotate(calc(var(--rot,0deg) + 5deg))}
+    }
+    .gem-ring{
+      position:absolute;border-radius:50%;
+      border:1px solid rgba(201,168,76,0.25);
+      animation:spinRing var(--sdur,20s) linear infinite;
+    }
+    @keyframes spinRing{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(24px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    /* ══ SCROLL INDICATOR ══ */
+    .scroll-hint{
+      position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+      display:flex;flex-direction:column;align-items:center;gap:8px;
+      color:rgba(253,248,240,0.4);font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    }
+    .scroll-dot{
+      width:1px;height:40px;
+      background:linear-gradient(to bottom,rgba(201,168,76,0.6),transparent);
+      animation:scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse{0%,100%{opacity:0.3}50%{opacity:1}}
+
+    /* ══════════════════════════════
+       SECTION HEADERS
+    ══════════════════════════════ */
+    .section-wrap{
+      position:relative;max-width:1280px;margin:0 auto;padding:80px 24px;
+    }
+    .section-header{
+      text-align:center;margin-bottom:56px;
+      position:relative;
+    }
+    .section-label{
+      display:inline-block;font-size:11px;letter-spacing:4px;text-transform:uppercase;
+      color:var(--gold);margin-bottom:14px;font-weight:500;
+    }
+    .section-label::before{content:'— '}
+    .section-label::after{content:' —'}
+    .section-title{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(28px,4vw,48px);font-weight:600;
+      color:var(--brown);line-height:1.15;
+    }
+    .section-title em{
+      font-style:italic;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .section-line{
+      width:80px;height:2px;margin:18px auto 0;
+      background:linear-gradient(90deg,var(--gold),var(--gold-rose));
+      border-radius:2px;
+    }
+
+    /* ══════════════════════════════
+       FILTER TABS
+    ══════════════════════════════ */
+    .filter-row{
+      display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:44px;
+    }
+    .filter-btn{
+      padding:9px 24px;border-radius:100px;
+      border:1px solid rgba(201,168,76,0.35);
+      background:transparent;color:var(--brown-mid);
+      font-family:'Jost',sans-serif;font-size:13px;font-weight:500;letter-spacing:1px;
+      cursor:pointer;transition:all .2s;
+    }
+    .filter-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .filter-btn.active{
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      color:var(--white);border-color:transparent;
+      box-shadow:0 4px 16px rgba(201,168,76,0.4);
+    }
+
+    /* ══════════════════════════════
+       PRODUCT GRID
+    ══════════════════════════════ */
+    .products-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:24px;
+    }
+
+    .prod-card{
+      background:var(--white);
+      border-radius:20px;overflow:hidden;
+      border:1px solid rgba(201,168,76,0.15);
+      box-shadow:0 4px 20px rgba(61,43,31,0.07);
+      transition:transform .3s,box-shadow .3s;cursor:pointer;
+      position:relative;
+    }
+    .prod-card::before{
+      content:'';position:absolute;inset:0;border-radius:20px;
+      background:linear-gradient(135deg,rgba(201,168,76,0.06),rgba(212,133,122,0.06));
+      opacity:0;transition:opacity .3s;pointer-events:none;z-index:0;
+    }
+    .prod-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(61,43,31,0.13)}
+    .prod-card:hover::before{opacity:1}
+
+    .prod-img-wrap{
+      position:relative;height:220px;overflow:hidden;
+      background:linear-gradient(135deg,var(--cream-dark),var(--cream));
+    }
+    .prod-img{
+      width:100%;height:100%;object-fit:cover;
+      transition:transform .5s ease;display:block;
+    }
+    .prod-card:hover .prod-img{transform:scale(1.08)}
+    .prod-no-img{
+      width:100%;height:100%;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:10px;
+      color:rgba(201,168,76,0.5);
+    }
+    .prod-no-img .gem-icon{font-size:48px;animation:gemPulse 3s ease-in-out infinite}
+    .prod-no-img span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--brown-light)}
+
+    .prod-badge{
+      position:absolute;top:12px;left:12px;z-index:2;
+      padding:4px 12px;border-radius:100px;
+      font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    }
+    .badge-nuevo{
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      color:var(--white);box-shadow:0 3px 10px rgba(201,168,76,0.4);
+    }
+    .badge-vendido{background:rgba(61,43,31,0.7);color:rgba(253,248,240,0.7)}
+    .badge-especial{background:linear-gradient(135deg,var(--gold-rose),#e8a0a0);color:var(--white)}
+
+    /* Wishlist btn */
+    .wish-btn{
+      position:absolute;top:12px;right:12px;z-index:2;
+      width:34px;height:34px;border-radius:50%;
+      border:1px solid rgba(201,168,76,0.4);background:rgba(253,248,240,0.85);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;font-size:15px;transition:all .2s;
+    }
+    .wish-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--white)}
+    .wish-btn.active{background:var(--gold-rose);border-color:var(--gold-rose);color:var(--white)}
+
+    .prod-body{
+      padding:16px 18px 20px;position:relative;z-index:1;
+    }
+    .prod-category{
+      font-size:10px;letter-spacing:2px;text-transform:uppercase;
+      color:var(--gold);margin-bottom:5px;font-weight:500;
+    }
+    .prod-name{
+      font-family:'Playfair Display',serif;
+      font-size:18px;font-weight:600;color:var(--brown);
+      margin-bottom:6px;line-height:1.3;
+    }
+    .prod-materials{
+      font-size:12px;color:var(--brown-light);margin-bottom:10px;
+      display:flex;flex-wrap:wrap;gap:5px;
+    }
+    .material-tag{
+      padding:2px 9px;border-radius:100px;
+      background:rgba(201,168,76,0.1);
+      border:1px solid rgba(201,168,76,0.25);
+      color:var(--gold);font-size:10px;font-weight:500;letter-spacing:0.5px;
+    }
+    .prod-price{
+      font-family:'Playfair Display',serif;
+      font-size:20px;font-weight:700;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .prod-actions{display:flex;gap:8px;margin-top:12px}
+    .btn-ver-joya{
+      flex:1;padding:9px 12px;border-radius:10px;
+      border:1px solid rgba(201,168,76,0.35);
+      background:transparent;color:var(--brown-mid);
+      font-family:'Jost',sans-serif;font-size:12px;font-weight:500;
+      letter-spacing:0.5px;cursor:pointer;transition:all .2s;
+    }
+    .btn-ver-joya:hover{
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      color:var(--white);border-color:transparent;
+    }
+    .btn-wa-card{
+      padding:9px 14px;border-radius:10px;border:none;
+      background:#25D366;color:var(--white);cursor:pointer;
+      font-size:16px;transition:all .2s;flex-shrink:0;
+    }
+    .btn-wa-card:hover{background:#22c55e;transform:scale(1.05)}
+
+    /* ══════════════════════════════
+       DETAIL PAGE
+    ══════════════════════════════ */
+    #detail-page{display:none;min-height:100vh;background:var(--cream)}
+    #detail-page.active{display:block}
+
+    .detail-topbar{
+      position:sticky;top:0;z-index:500;
+      background:rgba(253,248,240,0.93);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(201,168,76,0.25);
+      padding:14px 28px;
+      display:flex;align-items:center;gap:16px;
+    }
+    .detail-back{
+      display:flex;align-items:center;gap:8px;
+      border:1px solid rgba(201,168,76,0.35);border-radius:100px;
+      padding:8px 18px;background:transparent;color:var(--gold);
+      font-family:'Jost',sans-serif;font-size:13px;font-weight:500;
+      cursor:pointer;transition:all .2s;
+    }
+    .detail-back:hover{background:var(--gold);color:var(--white)}
+    .detail-topbar-name{
+      font-family:'Playfair Display',serif;font-size:17px;font-weight:600;
+      color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+
+    .detail-wrap{max-width:1180px;margin:0 auto;padding:36px 24px 100px}
+
+    /* Gallery */
+    .detail-gallery{
+      display:grid;grid-template-columns:1fr 100px;gap:8px;
+      margin-bottom:36px;border-radius:20px;overflow:hidden;
+      max-height:520px;
+    }
+    .gallery-main-wrap{
+      position:relative;overflow:hidden;border-radius:16px;
+      background:linear-gradient(135deg,var(--cream-dark),#f0e5c8);
+    }
+    .gallery-main-img{
+      width:100%;height:100%;object-fit:contain;
+      max-height:520px;display:block;transition:opacity .3s;
+    }
+    .gallery-side{
+      display:flex;flex-direction:column;gap:6px;
+      overflow-y:auto;padding:2px;
+    }
+    .gthumb{
+      flex-shrink:0;height:92px;border-radius:10px;overflow:hidden;
+      border:2px solid transparent;cursor:pointer;transition:all .2s;
+      background:var(--cream-dark);
+    }
+    .gthumb img{width:100%;height:100%;object-fit:cover}
+    .gthumb.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,168,76,0.3)}
+    .gthumb:hover:not(.active){opacity:0.75;border-color:rgba(201,168,76,0.4)}
+
+    .gallery-badge-detail{
+      position:absolute;top:14px;left:14px;
+      padding:5px 16px;border-radius:100px;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      color:var(--white);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+      box-shadow:var(--shadow-gold);
+    }
+
+    /* Detail layout */
+    .detail-layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}
+
+    .detail-left .d-category{
+      font-size:11px;letter-spacing:3px;text-transform:uppercase;
+      color:var(--gold);margin-bottom:10px;font-weight:500;
+    }
+    .detail-left .d-name{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(28px,3.5vw,44px);font-weight:700;
+      color:var(--brown);line-height:1.1;margin-bottom:16px;
+    }
+    .detail-price-wrap{
+      display:flex;align-items:baseline;gap:12px;margin-bottom:24px;
+    }
+    .detail-price{
+      font-family:'Playfair Display',serif;
+      font-size:32px;font-weight:700;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .detail-price-label{font-size:12px;color:var(--brown-light);letter-spacing:1px}
+
+    /* Materials section */
+    .materials-section{margin-bottom:24px}
+    .d-sec-title{
+      font-family:'Playfair Display',serif;font-size:17px;font-weight:600;
+      color:var(--brown);margin-bottom:12px;padding-bottom:8px;
+      border-bottom:1px solid rgba(201,168,76,0.25);
+    }
+    .materials-list{display:flex;flex-wrap:wrap;gap:8px}
+    .material-chip{
+      display:flex;align-items:center;gap:6px;
+      padding:8px 16px;border-radius:100px;
+      background:linear-gradient(135deg,rgba(201,168,76,0.08),rgba(212,133,122,0.06));
+      border:1px solid rgba(201,168,76,0.3);
+      font-size:13px;color:var(--brown);font-weight:500;
+    }
+    .material-chip .chip-icon{font-size:15px}
+
+    /* Description */
+    .desc-section{margin-bottom:28px}
+    .desc-text{
+      font-size:15px;color:var(--brown-mid);line-height:1.8;
+      white-space:pre-wrap;
+    }
+
+    /* Video section */
+    .video-section{margin-bottom:28px}
+    .video-wrap{
+      position:relative;border-radius:16px;overflow:hidden;
+      background:var(--brown);aspect-ratio:16/9;
+    }
+    .video-wrap iframe,.video-wrap video{
+      width:100%;height:100%;border:none;display:block;
+    }
+    .video-placeholder{
+      width:100%;aspect-ratio:16/9;border-radius:16px;
+      background:linear-gradient(135deg,var(--brown),var(--brown-mid));
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      border:2px dashed rgba(201,168,76,0.3);cursor:pointer;
+      color:rgba(201,168,76,0.6);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;
+    }
+    .video-placeholder .play-icon{font-size:40px;opacity:0.5}
+
+    /* Contact card */
+    .contact-card{
+      background:var(--white);border-radius:20px;
+      border:1px solid rgba(201,168,76,0.2);
+      box-shadow:0 8px 40px rgba(61,43,31,0.1);
+      padding:28px;position:sticky;top:90px;
+      overflow:hidden;
+    }
+    .contact-card::before{
+      content:'';position:absolute;top:-60px;right:-60px;
+      width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle,rgba(201,168,76,0.08),transparent 70%);
+      pointer-events:none;
+    }
+    .cc-price-label{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--brown-light);margin-bottom:4px}
+    .cc-price{
+      font-family:'Playfair Display',serif;
+      font-size:34px;font-weight:700;line-height:1;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .cc-divider{border:none;border-top:1px solid rgba(201,168,76,0.2);margin:16px 0}
+    .cc-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:9px}
+    .cc-row .lbl{color:var(--brown-light)}
+    .cc-row .val{font-weight:600;color:var(--brown);text-align:right}
+
+    .cc-btn-wa{
+      width:100%;padding:15px;border-radius:14px;border:none;
+      background:linear-gradient(135deg,#25D366,#22c55e);
+      color:var(--white);font-family:'Jost',sans-serif;
+      font-size:14px;font-weight:600;letter-spacing:0.5px;
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      cursor:pointer;margin-top:16px;
+      transition:transform .2s,box-shadow .2s;
+      box-shadow:0 6px 20px rgba(37,211,102,0.35);
+    }
+    .cc-btn-wa:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(37,211,102,0.45)}
+
+    .cc-agent{
+      display:flex;align-items:center;gap:12px;
+      margin-top:18px;padding-top:16px;
+      border-top:1px solid rgba(201,168,76,0.15);
+    }
+    .cc-avatar{
+      width:44px;height:44px;border-radius:50%;flex-shrink:0;
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--white);
+      box-shadow:0 4px 12px rgba(201,168,76,0.4);
+    }
+    .cc-agent-name{font-size:13px;font-weight:600;color:var(--brown)}
+    .cc-agent-role{font-size:11px;color:var(--brown-light);margin-top:1px}
+
+    /* ══════════════════════════════
+       FEATURES / WHY US SECTION
+    ══════════════════════════════ */
+    .features-section{
+      background:linear-gradient(160deg,#4a2c10 0%,#7a4a28 100%);
+      position:relative;overflow:hidden;padding:80px 0;
+    }
+    .features-section::before{
+      content:'';position:absolute;inset:0;
+      background:
+        radial-gradient(circle at 10% 90%,rgba(201,168,76,0.1) 0%,transparent 50%),
+        radial-gradient(circle at 90% 10%,rgba(212,133,122,0.1) 0%,transparent 50%);
+      pointer-events:none;
+    }
+    .features-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:24px;max-width:1100px;margin:0 auto;padding:0 24px;
+    }
+    .feat-item{
+      text-align:center;padding:32px 20px;border-radius:20px;
+      background:rgba(253,248,240,0.05);
+      border:1px solid rgba(201,168,76,0.15);
+      transition:transform .2s,background .2s;
+    }
+    .feat-item:hover{transform:translateY(-4px);background:rgba(201,168,76,0.08)}
+    .feat-icon{font-size:36px;margin-bottom:14px;display:block;filter:drop-shadow(0 0 8px rgba(201,168,76,0.6))}
+    .feat-title{
+      font-family:'Playfair Display',serif;font-size:17px;font-weight:600;
+      color:var(--gold-light);margin-bottom:8px;
+    }
+    .feat-desc{font-size:13px;color:rgba(253,248,240,0.55);line-height:1.6}
+
+    /* ══════════════════════════════
+       SOCIAL / FOOTER
+    ══════════════════════════════ */
+    footer{
+      background:#3d2408;
+      position:relative;overflow:hidden;
+    }
+    footer::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    }
+    .footer-inner{
+      max-width:1200px;margin:0 auto;
+      padding:60px 24px 40px;
+      display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;
+    }
+    .footer-brand .fb-logo{
+      font-family:'Playfair Display',serif;font-size:24px;font-weight:700;
+      color:var(--gold-light);letter-spacing:2px;margin-bottom:14px;display:flex;align-items:center;gap:8px;
+    }
+    .footer-brand p{font-size:13px;color:rgba(253,248,240,0.45);line-height:1.7;max-width:240px}
+    .footer-col h4{
+      font-size:11px;letter-spacing:3px;text-transform:uppercase;
+      color:var(--gold);margin-bottom:16px;font-weight:600;
+    }
+    .footer-col a{
+      display:block;font-size:13px;color:rgba(253,248,240,0.5);
+      text-decoration:none;margin-bottom:9px;transition:color .2s;
+    }
+    .footer-col a:hover{color:var(--gold-light)}
+
+    /* Social icons */
+    .social-row{display:flex;gap:12px;margin-top:20px}
+    .social-btn{
+      width:42px;height:42px;border-radius:12px;
+      border:1px solid rgba(201,168,76,0.25);
+      display:flex;align-items:center;justify-content:center;
+      color:rgba(253,248,240,0.6);font-size:18px;text-decoration:none;
+      transition:all .2s;background:rgba(201,168,76,0.05);
+    }
+    .social-btn:hover{
+      background:linear-gradient(135deg,var(--gold),var(--gold-rose));
+      border-color:transparent;color:var(--white);
+      box-shadow:0 4px 14px rgba(201,168,76,0.4);
+      transform:translateY(-2px);
+    }
+
+    .footer-bottom{
+      border-top:1px solid rgba(201,168,76,0.1);
+      padding:20px 24px;text-align:center;
+      font-size:12px;color:rgba(253,248,240,0.3);letter-spacing:0.5px;
+    }
+    .footer-bottom span{color:var(--gold);opacity:0.6}
+
+    /* ══ WHATSAPP FLOAT ══ */
+    .wa-float{
+      position:fixed;bottom:24px;right:24px;z-index:9999;
+      width:60px;height:60px;border-radius:50%;border:none;
+      background:linear-gradient(135deg,#25D366,#22c55e);
+      box-shadow:0 8px 28px rgba(37,211,102,0.45);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;transition:transform .2s,box-shadow .2s;
+      animation:waPulse 3s ease-in-out infinite;
+    }
+    @keyframes waPulse{
+      0%,100%{box-shadow:0 8px 28px rgba(37,211,102,0.45)}
+      50%{box-shadow:0 8px 40px rgba(37,211,102,0.7),0 0 0 8px rgba(37,211,102,0.1)}
+    }
+    .wa-float:hover{transform:scale(1.1) translateY(-2px);box-shadow:0 12px 36px rgba(37,211,102,0.6)}
+    .wa-float img{width:28px}
+
+    /* ══ SECTIONS TOGGLE ══ */
+    .page-home{display:block}
+    .page-home.hidden{display:none}
+
+    /* ══ EMPTY STATE ══ */
+    .empty-state{
+      grid-column:1/-1;text-align:center;padding:80px 20px;
+      color:var(--brown-light);
+    }
+    .empty-state .empty-icon{font-size:56px;margin-bottom:16px;opacity:0.4}
+    .empty-state p{
+      font-family:'Playfair Display',serif;font-size:22px;font-weight:400;
+      color:var(--brown-light);
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:900px){
+      .detail-layout{grid-template-columns:1fr}
+      .contact-card{position:static}
+      .detail-gallery{grid-template-columns:1fr}
+      .gallery-side{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+      .gthumb{width:70px;height:60px;flex-shrink:0}
+      .footer-inner{grid-template-columns:1fr 1fr;gap:28px}
+      .header-nav{display:none}
+      .hamburger{display:block}
+      .hero-content{padding:50px 24px 50px 32px}
+      .hero-gems{display:none}
+      header{padding:0 20px}
+    }
+    @media(max-width:600px){
+      .footer-inner{grid-template-columns:1fr}
+      .products-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+      .prod-img-wrap{height:160px}
+      .section-wrap{padding:56px 16px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Golden Particles -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ════════ HEADER ════════ -->
+<header id="main-header">
+  <div class="header-logo" onclick="showHome()" style="cursor:pointer">
+    <div class="header-logo-circle">
+      <!-- LOGO: reemplaza esta ruta con la ruta de tu imagen -->
+      <img 
+        src="logo-antoria.png" 
+        alt="ANTORIA" 
+        class="logo-img-real"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+      />
+      <!-- Fallback SVG si no se encuentra la imagen -->
+      <svg style="display:none" width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="21" cy="21" r="19" fill="none" stroke="#C9A84C" stroke-width="1"/>
+        <circle cx="21" cy="21" r="14" fill="none" stroke="rgba(201,168,76,0.35)" stroke-width="0.6"/>
+        <polygon points="21,10 24,15 21,17 18,15" fill="rgba(201,168,76,0.5)" stroke="#C9A84C" stroke-width="0.8"/>
+        <text x="21" y="29" text-anchor="middle" font-family="serif" font-size="9" font-weight="700" fill="#C9A84C" letter-spacing="1">ANT</text>
+      </svg>
+    </div>
+    <span>ANTORIA</span>
+  </div>
+  <nav class="header-nav">
+    <a href="#coleccion" onclick="showHome()">Colección</a>
+    <a href="#nosotros">Nosotros</a>
+  </nav>
+  <button class="hamburger" id="openMenu">☰</button>
+</header>
+
+<!-- Drawer -->
+<div class="drawer" id="drawer">
+  <div class="drawer-logo">◇ ANTORIA Joyería</div>
+  <hr/>
+  <a href="#" onclick="showHome();setFilter('todos');closeDrawer()">💎 Toda la colección</a>
+  <a href="#" onclick="showHome();setFilter('anillo');closeDrawer()">💍 Anillos</a>
+  <a href="#" onclick="showHome();setFilter('collar');closeDrawer()">📿 Collares</a>
+  <a href="#" onclick="showHome();setFilter('arete');closeDrawer()">✨ Aretes</a>
+  <a href="#" onclick="showHome();setFilter('pulsera');closeDrawer()">⌚ Pulseras</a>
+  <hr/>
+  <a href="#" onclick="contactWA(null);closeDrawer()">📱 WhatsApp</a>
+</div>
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+
+<!-- ════════ HOME PAGE ════════ -->
+<div class="page-home" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-lines">
+      <svg viewBox="0 0 1440 700" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#C9A84C;stop-opacity:1"/>
+            <stop offset="100%" style="stop-color:#D4857A;stop-opacity:1"/>
+          </linearGradient>
+        </defs>
+        <!-- Geometric lines -->
+        <line x1="0" y1="700" x2="400" y2="0" stroke="url(#lg1)" stroke-width="0.5"/>
+        <line x1="200" y1="700" x2="600" y2="0" stroke="url(#lg1)" stroke-width="0.5"/>
+        <line x1="400" y1="700" x2="800" y2="0" stroke="url(#lg1)" stroke-width="0.5"/>
+        <circle cx="900" cy="350" r="250" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+        <circle cx="900" cy="350" r="180" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+        <circle cx="900" cy="350" r="110" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+        <polygon points="900,100 1050,280 990,480 810,480 750,280" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+        <!-- Diamond shapes -->
+        <rect x="1100" y="500" width="80" height="80" transform="rotate(45 1140 540)" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+        <rect x="1200" y="150" width="50" height="50" transform="rotate(45 1225 175)" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+        <rect x="50" y="200" width="60" height="60" transform="rotate(45 80 230)" fill="none" stroke="url(#lg1)" stroke-width="0.5"/>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">Nueva Colección 2025</div>
+      <!-- ANTORIA logo en hero -->
+      <div style="margin-bottom:28px;animation:fadeUp .8s .05s ease both;display:inline-block">
+        <img 
+          src="logo-antoria.png" 
+          alt="ANTORIA" 
+          class="hero-logo-img"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+          style="width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(201,168,76,0.5))"
+        />
+        <!-- Fallback floral SVG si no se encuentra la imagen -->
+        <svg style="display:none" width="140" height="140" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hg1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color:rgba(201,168,76,0.18)"/>
+              <stop offset="100%" style="stop-color:rgba(201,168,76,0)"/>
+            </radialGradient>
+          </defs>
+          <circle cx="65" cy="65" r="62" fill="url(#hg1)"/>
+          <circle cx="65" cy="65" r="60" fill="none" stroke="#C9A84C" stroke-width="1.2"/>
+          <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(201,168,76,0.35)" stroke-width="0.6"/>
+          <g transform="translate(65,12)"><circle r="5" fill="rgba(201,168,76,0.15)" stroke="#C9A84C" stroke-width="0.8"/><circle r="2" fill="#C9A84C"/><line x1="-5" y1="0" x2="-9" y2="-3" stroke="#C9A84C" stroke-width="0.6"/><line x1="5" y1="0" x2="9" y2="-3" stroke="#C9A84C" stroke-width="0.6"/><circle cx="-11" cy="-4" r="2.5" fill="rgba(201,168,76,0.1)" stroke="#C9A84C" stroke-width="0.7"/><circle cx="11" cy="-4" r="2.5" fill="rgba(201,168,76,0.1)" stroke="#C9A84C" stroke-width="0.7"/></g>
+          <g transform="translate(65,118)"><circle r="5" fill="rgba(201,168,76,0.15)" stroke="#C9A84C" stroke-width="0.8"/><circle r="2" fill="#C9A84C"/><circle cx="-12" cy="4" r="3" fill="rgba(201,168,76,0.1)" stroke="#C9A84C" stroke-width="0.7"/><circle cx="12" cy="4" r="3" fill="rgba(201,168,76,0.1)" stroke="#C9A84C" stroke-width="0.7"/></g>
+          <g transform="translate(12,65)"><circle r="5" fill="rgba(201,168,76,0.15)" stroke="#C9A84C" stroke-width="0.8"/><circle r="2" fill="#C9A84C"/></g>
+          <g transform="translate(118,65)"><circle r="5" fill="rgba(201,168,76,0.15)" stroke="#C9A84C" stroke-width="0.8"/><circle r="2" fill="#C9A84C"/></g>
+          <g transform="translate(28,28)"><circle r="4" fill="rgba(201,168,76,0.12)" stroke="#C9A84C" stroke-width="0.7"/><circle r="1.5" fill="#C9A84C"/></g>
+          <g transform="translate(102,28)"><circle r="4" fill="rgba(201,168,76,0.12)" stroke="#C9A84C" stroke-width="0.7"/><circle r="1.5" fill="#C9A84C"/></g>
+          <g transform="translate(28,102)"><circle r="4" fill="rgba(201,168,76,0.12)" stroke="#C9A84C" stroke-width="0.7"/><circle r="1.5" fill="#C9A84C"/></g>
+          <g transform="translate(102,102)"><circle r="4" fill="rgba(201,168,76,0.12)" stroke="#C9A84C" stroke-width="0.7"/><circle r="1.5" fill="#C9A84C"/></g>
+          <polygon points="65,42 71,50 65,55 59,50" fill="rgba(201,168,76,0.4)" stroke="#C9A84C" stroke-width="1"/>
+          <text x="65" y="80" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-size="16" font-weight="700" fill="#C9A84C" letter-spacing="3">ANTORIA</text>
+          <circle cx="40" cy="20" r="1" fill="rgba(201,168,76,0.5)"/><circle cx="90" cy="15" r="1.2" fill="rgba(201,168,76,0.4)"/><circle cx="110" cy="45" r="1" fill="rgba(201,168,76,0.5)"/><circle cx="20" cy="45" r="1" fill="rgba(201,168,76,0.5)"/><circle cx="40" cy="110" r="1" fill="rgba(201,168,76,0.5)"/><circle cx="90" cy="115" r="1.2" fill="rgba(201,168,76,0.4)"/>
+        </svg>
+      </div>
+      <h1 class="hero-title">
+        Cada joya,<br>
+        <em>una historia</em><br>
+        que contar
+      </h1>
+      <p class="hero-sub">
+        Piezas únicas elaboradas con los más finos metales preciosos y gemas seleccionadas. 
+        Diseño exclusivo que celebra la elegancia femenina.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('coleccion').scrollIntoView({behavior:'smooth'})">
+          Ver colección
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating gems -->
+    <div class="hero-gems">
+      <div class="gem-ring" style="width:320px;height:320px;--sdur:25s"></div>
+      <div class="gem-ring" style="width:220px;height:220px;--sdur:18s;animation-direction:reverse"></div>
+      <div class="gem-ring" style="width:120px;height:120px;--sdur:12s"></div>
+      <div class="gem-float" style="top:18%;left:55%;--dur:4.5s;--delay:0s;--rot:-15deg">💍</div>
+      <div class="gem-float" style="top:35%;left:70%;--dur:3.8s;--delay:1.2s;--rot:8deg;font-size:28px">✨</div>
+      <div class="gem-float" style="top:60%;left:48%;--dur:5s;--delay:0.5s;--rot:20deg;font-size:36px">📿</div>
+      <div class="gem-float" style="top:72%;left:72%;--dur:4s;--delay:2s;--rot:-8deg;font-size:24px">💎</div>
+      <div class="gem-float" style="top:15%;left:80%;--dur:4.2s;--delay:0.8s;--rot:12deg;font-size:22px">⭐</div>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-dot"></div>
+      <span>Descubrir</span>
+    </div>
+  </section>
+
+  <!-- FEATURES STRIP -->
+  <section class="features-section">
+    <div class="section-wrap" style="padding:0">
+      <div class="features-grid">
+        <div class="feat-item">
+          <span class="feat-icon">💎</span>
+          <div class="feat-title">Materiales Premium</div>
+          <p class="feat-desc">Oro 18k, oro rosa y plata de primera calidad con certificación de origen</p>
+        </div>
+        <div class="feat-item">
+          <span class="feat-icon">✦</span>
+          <div class="feat-title">Diseño Exclusivo</div>
+          <p class="feat-desc">Cada pieza es única, elaborada artesanalmente con atención al detalle</p>
+        </div>
+        <div class="feat-item">
+          <span class="feat-icon">🎁</span>
+          <div class="feat-title">Envío Seguro</div>
+          <p class="feat-desc">Empaque de lujo y envío asegurado a toda Colombia</p>
+        </div>
+        <div class="feat-item">
+          <span class="feat-icon">💬</span>
+          <div class="feat-title">Atención Personalizada</div>
+          <p class="feat-desc">Asesórate con nosotros por WhatsApp para encontrar la pieza perfecta</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLECCIÓN -->
+  <section id="coleccion">
+    <div class="section-wrap">
+      <!-- Decorative shapes -->
+      <div class="deco-shape deco-circle" style="width:300px;height:300px;top:-100px;right:-100px;opacity:0.4"></div>
+      <div class="deco-shape deco-diamond" style="width:80px;height:80px;bottom:50px;left:20px;opacity:0.3"></div>
+
+      <div class="section-header">
+        <div class="section-label">Joyas exclusivas</div>
+        <h2 class="section-title">Nuestra <em>Colección</em></h2>
+        <div class="section-line"></div>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('todos')" data-filter="todos">✦ Todas</button>
+        <button class="filter-btn" onclick="setFilter('anillo')" data-filter="anillo">💍 Anillos</button>
+        <button class="filter-btn" onclick="setFilter('collar')" data-filter="collar">📿 Collares</button>
+        <button class="filter-btn" onclick="setFilter('arete')" data-filter="arete">✨ Aretes</button>
+        <button class="filter-btn" onclick="setFilter('pulsera')" data-filter="pulsera">⌚ Pulseras</button>
+        <button class="filter-btn" onclick="setFilter('otro')" data-filter="otro">💫 Otros</button>
+      </div>
+
+      <!-- Products -->
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+  </section>
+
+  <!-- WHY US / NOSOTROS -->
+  <section id="nosotros">
+    <div class="section-wrap">
+      <div class="section-header">
+        <div class="section-label">Sobre nosotros</div>
+        <h2 class="section-title">Pasión por la <em>Joyería</em></h2>
+        <div class="section-line"></div>
+      </div>
+      <div style="max-width:680px;margin:0 auto;text-align:center">
+        <p style="font-size:16px;color:var(--brown-mid);line-height:1.85;font-weight:300">
+          Somos una marca especializada en joyería de alta calidad, donde cada pieza es creada con dedicación y 
+          amor por el detalle. Trabajamos con los mejores metales preciosos y gemas seleccionadas para ofrecerte 
+          piezas que duran toda la vida.
+        </p>
+        <div style="margin-top:32px;display:flex;justify-content:center;gap:40px;flex-wrap:wrap">
+          <div style="text-align:center">
+            <div style="font-family:'Playfair Display',serif;font-size:40px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold-rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">200+</div>
+            <div style="font-size:13px;color:var(--brown-light);letter-spacing:1px;text-transform:uppercase;margin-top:4px">Piezas únicas</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'Playfair Display',serif;font-size:40px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold-rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">5★</div>
+            <div style="font-size:13px;color:var(--brown-light);letter-spacing:1px;text-transform:uppercase;margin-top:4px">Calificación</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'Playfair Display',serif;font-size:40px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold-rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">+500</div>
+            <div style="font-size:13px;color:var(--brown-light);letter-spacing:1px;text-transform:uppercase;margin-top:4px">Clientes felices</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="fb-logo">◇ ANTORIA</div>
+        <p>Joyería exclusiva elaborada con los más finos materiales. Cada pieza cuenta tu historia.</p>
+        <div class="social-row">
+          <a class="social-btn" href="https://instagram.com" target="_blank" title="Instagram">📸</a>
+          <a class="social-btn" href="https://facebook.com" target="_blank" title="Facebook">📘</a>
+          <a class="social-btn" href="https://tiktok.com" target="_blank" title="TikTok">🎵</a>
+          <a class="social-btn" href="https://wa.me/573166900449" target="_blank" title="WhatsApp">💬</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Colección</h4>
+        <a href="#" onclick="setFilter('anillo')">Anillos</a>
+        <a href="#" onclick="setFilter('collar')">Collares</a>
+        <a href="#" onclick="setFilter('arete')">Aretes</a>
+        <a href="#" onclick="setFilter('pulsera')">Pulseras</a>
+      </div>
+      <div class="footer-col">
+        <h4>Información</h4>
+        <a href="#">Sobre nosotros</a>
+        <a href="#">Cuidado de joyas</a>
+        <a href="#">Certificaciones</a>
+        <a href="#">Política de cambios</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <a href="https://wa.me/573166900449" target="_blank">📱 WhatsApp</a>
+        <a href="https://instagram.com" target="_blank">📸 Instagram</a>
+        <a href="mailto:info@lumiere.com">✉️ Email</a>
+        <a href="#">📍 Colombia</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>✦</span> © 2025 Lumière Joyería · Todos los derechos reservados <span>✦</span>
+    </div>
+  </footer>
+
+</div><!-- end page-home -->
+
+<!-- ════════ DETAIL PAGE ════════ -->
+<div id="detail-page">
+  <div class="detail-topbar">
+    <button class="detail-back" onclick="showHome()">← Volver</button>
+    <div class="detail-topbar-name" id="detail-topbar-name">—</div>
+  </div>
+  <div class="detail-wrap" id="detail-content"></div>
+  <!-- Floating WA -->
+  <button class="wa-float" onclick="contactWA(window._currentJoya)">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"/>
+  </button>
+</div>
+
+<!-- Global WA float -->
+<button class="wa-float" id="global-wa" onclick="contactWA(null)" style="bottom:24px;right:24px">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"/>
+</button>
+
+<script>
+// ══════════════════════════════════════
+// PARTICLES
+// ══════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,particles=[];
+  const SHAPES = ['diamond','circle','star','cross'];
+  const COLORS = ['rgba(201,168,76,','rgba(212,133,122,','rgba(232,204,138,','rgba(240,184,176,'];
+
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  window.addEventListener('resize',resize);resize();
+
+  function rand(a,b){return a+Math.random()*(b-a)}
+
+  function createParticle(){
+    return{
+      x:rand(0,W),y:rand(0,H),
+      size:rand(3,10),
+      color:COLORS[Math.floor(Math.random()*COLORS.length)],
+      alpha:rand(0.1,0.5),
+      vx:rand(-0.3,0.3),vy:rand(-0.5,-0.1),
+      shape:SHAPES[Math.floor(Math.random()*SHAPES.length)],
+      rotation:rand(0,Math.PI*2),
+      rotSpeed:rand(-0.02,0.02),
+      life:0,maxLife:rand(120,300)
+    };
+  }
+
+  for(let i=0;i<60;i++) particles.push(createParticle());
+
+  function drawDiamond(x,y,s){
+    ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*0.6,y);
+    ctx.lineTo(x,y+s);ctx.lineTo(x-s*0.6,y);ctx.closePath();ctx.fill();
+  }
+  function drawStar(x,y,s){
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a=((Math.PI*2)/5)*i - Math.PI/2;
+      const ai=a+Math.PI/5;
+      ctx.lineTo(x+Math.cos(a)*s,y+Math.sin(a)*s);
+      ctx.lineTo(x+Math.cos(ai)*s*0.4,y+Math.sin(ai)*s*0.4);
+    }
+    ctx.closePath();ctx.fill();
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach((p,i)=>{
+      p.life++;
+      const progress = p.life/p.maxLife;
+      const alpha = p.alpha * (progress < 0.2 ? progress/0.2 : progress > 0.8 ? (1-progress)/0.2 : 1);
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color + alpha + ')';
+      ctx.strokeStyle = p.color + (alpha*0.5) + ')';
+      ctx.lineWidth = 0.5;
+      if(p.shape==='diamond') drawDiamond(0,0,p.size);
+      else if(p.shape==='star') drawStar(0,0,p.size*0.8);
+      else if(p.shape==='circle'){ctx.beginPath();ctx.arc(0,0,p.size*0.6,0,Math.PI*2);ctx.fill();}
+      else{ctx.strokeStyle=p.color+alpha+')';ctx.beginPath();ctx.moveTo(-p.size,0);ctx.lineTo(p.size,0);ctx.moveTo(0,-p.size);ctx.lineTo(0,p.size);ctx.stroke();}
+      ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.rotation+=p.rotSpeed;
+      if(p.life>=p.maxLife){particles[i]=createParticle();particles[i].y=H+10;}
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const STORE_KEY = 'lumiere_joyas_v1';
+function loadData(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return[]}}
+function saveData(d){localStorage.setItem(STORE_KEY,JSON.stringify(d))}
+function formatCOP(n){if(!n&&n!==0)return'—';return'$'+Number(n).toLocaleString('es-CO')+' COP'}
+
+// ══════════════════════════════════════
+// DRAWER
+// ══════════════════════════════════════
+document.getElementById('openMenu').addEventListener('click',()=>{
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+});
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════
+// FILTER
+// ══════════════════════════════════════
+let currentFilter = 'todos';
+function setFilter(f){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.filter===f);
+  });
+  renderProducts();
+  if(f!=='todos') document.getElementById('coleccion').scrollIntoView({behavior:'smooth'});
+}
+
+// ══════════════════════════════════════
+// RENDER PRODUCTS
+// ══════════════════════════════════════
+function renderProducts(){
+  const joyas = loadData();
+  let filtered = joyas;
+  if(currentFilter !== 'todos') filtered = joyas.filter(j=>(j.category||'').toLowerCase()===currentFilter);
+
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = '';
+
+  if(!filtered.length){
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">💎</div>
+      <p>Nuevas piezas próximamente</p>
+    </div>`;
+    return;
+  }
+
+  filtered.forEach(j=>{
+    const card = document.createElement('div');
+    card.className = 'prod-card';
+    const img = j.images&&j.images[0] ? j.images[0] : null;
+    const imgHTML = img
+      ? `<img class="prod-img" src="${img}" alt="${j.title}" loading="lazy"/>`
+      : `<div class="prod-no-img"><div class="gem-icon">💍</div><span>Sin foto</span></div>`;
+    const mats = (j.materials||[]).map(m=>`<span class="material-tag">✦ ${m}</span>`).join('');
+    const badge = j.sold
+      ? `<div class="prod-badge badge-vendido">Vendido</div>`
+      : j.isNew ? `<div class="prod-badge badge-nuevo">✦ Nuevo</div>` : '';
+
+    card.innerHTML = `
+      <div class="prod-img-wrap">
+        ${imgHTML}
+        ${badge}
+        <button class="wish-btn" onclick="event.stopPropagation();toggleWish(this,'${j.id}')" title="Guardar">♡</button>
+      </div>
+      <div class="prod-body">
+        <div class="prod-category">${j.category||'Joyería'}</div>
+        <div class="prod-name">${j.title}</div>
+        <div class="prod-materials">${mats}</div>
+        <div class="prod-price">${formatCOP(j.price)}</div>
+        <div class="prod-actions">
+          <button class="btn-ver-joya" onclick="openDetail('${j.id}')">Ver detalle</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════
+// WISHLIST
+// ══════════════════════════════════════
+function toggleWish(btn, id){
+  btn.classList.toggle('active');
+  btn.textContent = btn.classList.contains('active') ? '♥' : '♡';
+}
+
+// ══════════════════════════════════════
+// OPEN DETAIL
+// ══════════════════════════════════════
+window._currentJoya = null;
+
+function openDetail(id){
+  const joyas = loadData();
+  const j = joyas.find(x=>x.id===id);
+  if(!j) return;
+  window._currentJoya = id;
+
+  document.getElementById('detail-topbar-name').textContent = j.title;
+
+  const images = j.images||[];
+  let galleryHTML = '';
+  if(images.length){
+    const thumbs = images.map((img,i)=>`
+      <div class="gthumb ${i===0?'active':''}" onclick="switchPhoto(${i},${JSON.stringify(images).replace(/"/g,'&quot;')},this)">
+        <img src="${img}" loading="lazy"/>
+      </div>`).join('');
+    galleryHTML = `
+      <div class="detail-gallery">
+        <div class="gallery-main-wrap">
+          <img class="gallery-main-img" id="main-photo" src="${images[0]}" alt="${j.title}"/>
+          <div class="gallery-badge-detail">${j.category||'Joyería'}</div>
+        </div>
+        ${images.length>1?`<div class="gallery-side">${thumbs}</div>`:''}
+      </div>`;
+  } else {
+    galleryHTML = `<div style="height:280px;background:linear-gradient(135deg,var(--cream-dark),var(--cream));border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:32px;font-size:60px">💍</div>`;
+  }
+
+  const mats = (j.materials||[]).map(m=>`
+    <div class="material-chip"><span class="chip-icon">✦</span>${m}</div>`).join('');
+
+  // Video section
+  let videoHTML = '';
+  if(j.videoUrl){
+    let embedSrc = j.videoUrl;
+    if(j.videoUrl.includes('youtube.com/watch?v=')){
+      const vid = j.videoUrl.split('v=')[1].split('&')[0];
+      embedSrc = `https://www.youtube.com/embed/${vid}`;
+      videoHTML = `<div class="video-section">
+        <div class="d-sec-title">✦ Video</div>
+        <div class="video-wrap"><iframe src="${embedSrc}" allowfullscreen></iframe></div>
+      </div>`;
+    } else if(j.videoUrl.includes('youtu.be/')){
+      const vid = j.videoUrl.split('youtu.be/')[1].split('?')[0];
+      embedSrc = `https://www.youtube.com/embed/${vid}`;
+      videoHTML = `<div class="video-section">
+        <div class="d-sec-title">✦ Video</div>
+        <div class="video-wrap"><iframe src="${embedSrc}" allowfullscreen></iframe></div>
+      </div>`;
+    } else {
+      videoHTML = `<div class="video-section">
+        <div class="d-sec-title">✦ Video</div>
+        <div class="video-wrap"><video controls src="${j.videoUrl}"></video></div>
+      </div>`;
+    }
+  }
+
+  const ccRows = [
+    ['Categoría', j.category||'—'],
+    ['Material principal', (j.materials&&j.materials[0])||'—'],
+    j.size ? ['Talla / Medida', j.size] : null,
+    ['Disponibilidad', j.sold ? 'Vendida' : '✅ Disponible']
+  ].filter(Boolean).map(([l,v])=>`
+    <div class="cc-row"><span class="lbl">${l}</span><span class="val">${v}</span></div>`).join('');
+
+  document.getElementById('detail-content').innerHTML = `
+    ${galleryHTML}
+    <div class="detail-layout">
+      <div class="detail-left">
+        <div class="d-category">${j.category||'Joyería'}</div>
+        <h1 class="d-name">${j.title}</h1>
+        <div class="detail-price-wrap">
+          <div class="detail-price">${formatCOP(j.price)}</div>
+          <div class="detail-price-label">precio</div>
+        </div>
+
+        ${mats ? `<div class="materials-section">
+          <div class="d-sec-title">✦ Materiales</div>
+          <div class="materials-list">${mats}</div>
+        </div>` : ''}
+
+        ${j.desc ? `<div class="desc-section">
+          <div class="d-sec-title">✦ Descripción</div>
+          <p class="desc-text">${j.desc}</p>
+        </div>` : ''}
+
+        ${videoHTML}
+      </div>
+
+      <div class="contact-card">
+        <div class="cc-price-label">Precio</div>
+        <div class="cc-price">${formatCOP(j.price)}</div>
+        <hr class="cc-divider"/>
+        ${ccRows}
+        <button class="cc-btn-wa" onclick="contactWA('${j.id}')">
+          <svg width="20" height="20" viewBox="0 0 175.216 175.552" xmlns="http://www.w3.org/2000/svg"><path d="M87.6 0C39.3 0 0 39.3 0 87.6c0 15.2 4.1 29.9 11.8 42.7L.7 175.6l47-12.3c12.3 6.7 26.2 10.3 40.9 10.3 48.3 0 87.6-39.3 87.6-87.6C176.2 39.3 135.9 0 87.6 0zm0 159.8c-13.3 0-26.2-3.6-37.5-10.4l-2.7-1.6-27.8 7.3 7.4-27.1-1.7-2.8C18.3 114 14.4 101 14.4 87.6c0-40.4 32.8-73.2 73.2-73.2s73.2 32.8 73.2 73.2-32.8 73.2-73.2 73.2zm40.1-54.8c-2.2-1.1-13-6.4-15-7.1-2-.7-3.5-1.1-4.9 1.1-1.4 2.2-5.5 7.1-6.8 8.5-1.2 1.4-2.5 1.6-4.7.5-2.2-1.1-9.3-3.4-17.7-10.9-6.5-5.8-10.9-13-12.2-15.2-1.2-2.2-.1-3.4 1-4.4.9-.9 2.2-2.4 3.3-3.6 1.1-1.2 1.4-2 2.1-3.4.7-1.4.4-2.6-.1-3.6-.5-1.1-4.9-11.9-6.8-16.3-1.8-4.3-3.6-3.7-4.9-3.8-1.3-.1-2.7-.1-4.2-.1-1.4 0-3.7.5-5.7 2.6-2 2.1-7.5 7.4-7.5 18 0 10.6 7.7 20.9 8.8 22.4 1.1 1.4 15.2 23.2 36.8 32.5 5.2 2.2 9.2 3.6 12.4 4.6 5.2 1.6 9.9 1.4 13.7.9 4.2-.6 13-5.3 14.8-10.4 1.8-5.1 1.8-9.5 1.3-10.4-.5-1-2-1.6-4.2-2.7z" fill="white"/></svg>
+          Solicitar información
+        </button>
+        <div class="cc-agent">
+          <div class="cc-avatar">A</div>
+          <div>
+            <div class="cc-agent-name">ANTORIA Joyería</div>
+            <div class="cc-agent-role">Atención personalizada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('page-home').classList.add('hidden');
+  document.getElementById('detail-page').classList.add('active');
+  document.getElementById('global-wa').style.display = 'none';
+  window.scrollTo(0,0);
+}
+
+window.switchPhoto = function(idx, images, el){
+  document.getElementById('main-photo').src = images[idx];
+  document.querySelectorAll('.gthumb').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+};
+
+function showHome(){
+  document.getElementById('page-home').classList.remove('hidden');
+  document.getElementById('detail-page').classList.remove('active');
+  document.getElementById('global-wa').style.display = 'flex';
+  window._currentJoya = null;
+  window.scrollTo(0,0);
+}
+window.showHome = showHome;
+
+// ══════════════════════════════════════
+// WHATSAPP
+// ══════════════════════════════════════
+function contactWA(id){
+  const joyas = loadData();
+  const j = id ? joyas.find(x=>x.id===id) : null;
+  let msg;
+  if(j){
+    msg = `Hola! Estoy interesada/o en esta joya de ANTORIA:\n\n💎 ${j.title}\n✦ ${j.category||''}\n💰 ${formatCOP(j.price)}\n${(j.materials||[]).length?'📿 '+j.materials.join(', ')+'\n':''}\nMe gustaría más información.`;
+  } else {
+    msg = `Hola! Me gustaría conocer más sobre la colección de joyas ANTORIA. 💎`;
+  }
+  window.open(`https://wa.me/573166900449?text=${encodeURIComponent(msg)}`, '_blank');
+}
+window.contactWA = contactWA;
+
+// ══════════════════════════════════════
+// DEMO DATA
+// ══════════════════════════════════════
+(function init(){
+  if(loadData().length === 0){
+    const demo = [
+      {
+        id:'j1', title:'Anillo Solitario Eternity',
+        category:'anillo', price:1850000,
+        materials:['Oro 18k','Diamante 0.5ct','Zirconia'],
+        images:[
+          'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&q=80',
+          'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=600&q=80'
+        ],
+        desc:'Elegante anillo solitario en oro 18k con diamante de 0.5 quilates. Diseño atemporal que captura la luz en cada movimiento. Perfecto para compromiso o regalo especial.',
+        size:'Disponible desde talla 6 a 10',
+        weight:'3.2g',
+        videoUrl:'',
+        isNew:true, sold:false, createdAt:Date.now()-1000
+      },
+      {
+        id:'j2', title:'Collar Rosa Eternal',
+        category:'collar', price:980000,
+        materials:['Oro Rosa 14k','Cuarzo Rosa','Zirconia'],
+        images:[
+          'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80',
+          'https://images.unsplash.com/photo-1573408301185-9519f94f5b5b?w=600&q=80'
+        ],
+        desc:'Delicado collar en oro rosa 14k con dije de cuarzo rosa natural. Cadena de 45cm con cierre de langosta. Una pieza que irradia feminidad y elegancia.',
+        weight:'4.1g',
+        videoUrl:'',
+        isNew:true, sold:false, createdAt:Date.now()-2000
+      },
+      {
+        id:'j3', title:'Aretes Cascada Dorada',
+        category:'arete', price:650000,
+        materials:['Oro 18k','Zirconia AAA'],
+        images:[
+          'https://images.unsplash.com/photo-1630019852942-f89202989a59?w=600&q=80'
+        ],
+        desc:'Aretes largos tipo cascada en oro 18k con zirconias AAA que simulan el movimiento del agua. Cierre de presión hipoalergénico.',
+        weight:'2.8g',
+        videoUrl:'',
+        isNew:false, sold:false, createdAt:Date.now()-3000
+      },
+      {
+        id:'j4', title:'Pulsera Infinity Gold',
+        category:'pulsera', price:750000,
+        materials:['Oro 18k','Esmalte blanco'],
+        images:[
+          'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80'
+        ],
+        desc:'Pulsera delicada con símbolo infinito en oro 18k y detalles en esmalte blanco. Largo ajustable de 16 a 19cm.',
+        weight:'2.1g',
+        videoUrl:'',
+        isNew:false, sold:false, createdAt:Date.now()-4000
+      },
+      {
+        id:'j5', title:'Anillo Floral Oro Rosa',
+        category:'anillo', price:1200000,
+        materials:['Oro Rosa 18k','Rubí natural','Esmeralda'],
+        images:[
+          'https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?w=600&q=80',
+          'https://images.unsplash.com/photo-1604487297451-7f8a3789e949?w=600&q=80'
+        ],
+        desc:'Anillo floral artesanal en oro rosa 18k con rubí natural central y pétalos engastados con esmeraldas. Pieza única de colección.',
+        size:'Disponible tallas 6, 7 y 8',
+        weight:'4.5g',
+        videoUrl:'',
+        isNew:true, sold:false, createdAt:Date.now()-500
+      },
+      {
+        id:'j6', title:'Collar Medalla Virgen',
+        category:'collar', price:420000,
+        materials:['Plata 925','Baño de oro 18k'],
+        images:[
+          'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=600&q=80'
+        ],
+        desc:'Hermosa medalla de la Virgen María en plata 925 con baño de oro 18k. Cadena de 45cm incluida. Ideal como regalo religioso.',
+        weight:'5.2g',
+        videoUrl:'',
+        isNew:false, sold:false, createdAt:Date.now()-6000
+      }
+    ];
+    saveData(demo);
+  }
+  renderProducts();
+})();
+
+// ══════════════════════════════════════
+// PUBLIC API
+// ══════════════════════════════════════
+window.addJoya = function(data){
+  const joyas = loadData();
+  const j = {
+    id:'j_'+Date.now(),
+    title:data.title||'Sin nombre',
+    category:(data.category||'otro').toLowerCase(),
+    price:Number(data.price)||0,
+    materials:data.materials||[],
+    images:data.images||[],
+    desc:data.desc||'',
+    size:data.size||'',
+    weight:data.weight||'',
+    videoUrl:data.videoUrl||'',
+    isNew:data.isNew!==undefined?data.isNew:true,
+    sold:false,
+    createdAt:Date.now()
+  };
+  joyas.push(j);
+  saveData(joyas);
+  renderProducts();
+  console.log('✅ Joya agregada:',j.title,'| ID:',j.id);
+  return j.id;
+};
+
+window.deleteJoya = function(id){
+  saveData(loadData().filter(j=>j.id!==id));
+  renderProducts();
+  console.log('🗑 Joya eliminada:',id);
+};
+
+window.markSold = function(id){
+  const joyas = loadData();
+  const j = joyas.find(x=>x.id===id);
+  if(j){j.sold=true;saveData(joyas);renderProducts();console.log('✅ Vendida:',j.title);}
+};
+
+window.listJoyas = function(){
+  console.table(loadData().map(j=>({id:j.id,title:j.title,category:j.category,price:j.price,materials:j.materials.join(', ')})));
+};
+</script>
+</body>
+</html>
